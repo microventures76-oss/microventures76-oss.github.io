@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #ececee; }
+body { font-family: "Noto Sans", "Noto Sans CJK SC", sans-serif; color: #111; }
+#stage { height: 100%; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+#scaler { overflow: hidden; flex: none; }
+#screen { border: 0; background: #fff; display: block; }
+#toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
+  max-width: min(420px, calc(100% - 24px));
+  background: #1c1c1c; color: #fff; border-radius: 12px;
+  padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 80;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#sheet[hidden], #toast[hidden] { display: none; }
+#sheet {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+#sheet .panel {
+  width: min(420px, 100%);
+  background: #fff; border-radius: 18px 18px 0 0;
+  padding: 18px 18px 22px;
+  box-shadow: 0 -8px 30px rgba(0,0,0,.12);
+}
+#sheet h2 { margin: 0; font-size: 18px; }
+#sheet p { margin: 8px 0 0; color: #444; font-size: 14.5px; line-height: 1.5; }
+#sheet .row { display: flex; gap: 8px; margin-top: 16px; }
+#sheet button, #sheet input {
+  font: inherit;
+}
+#sheet button {
+  flex: 1; height: 46px; border-radius: 23px; border: 0; font-weight: 800; cursor: pointer;
+}
+#sheet button.primary { background: #E02E24; color: #fff; }
+#sheet button.ghost { background: #FDECEB; color: #C1271E; }
+#sheet input {
+  width: 100%; margin-top: 10px; height: 44px; border-radius: 10px;
+  border: 1px solid #E0E0E0; padding: 0 12px;
+}
+#sheet .demo-tag {
+  display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700;
+  color: #8A5A00; background: #FFF4DE; border-radius: 4px; padding: 2px 6px;
+}
+@media (min-width: 820px) {
+  #sheet { align-items: center; }
+  #sheet .panel { border-radius: 18px; }
+}
