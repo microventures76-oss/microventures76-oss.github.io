@@ -23,10 +23,13 @@ function currentRow(api) {
 const BADGES = {
   "IC verified": ["IC verified", "Identity checked against MyKad.", "身份证已认证", "身份已对照 MyKad 核实。"],
   "身份证已认证": ["IC verified", "Identity checked against MyKad.", "身份证已认证", "身份已对照 MyKad 核实。"],
+  // Round 70b: the screens say 身份已认证 / 好评优先.
+  "身份已认证": ["IC verified", "Identity checked against MyKad.", "身份已认证", "身份已对照 MyKad 核实。"],
   "SSM registered": ["SSM registered", "Business registered with SSM.", "SSM 注册", "商家已在 SSM 注册。"],
   "SSM 注册": ["SSM registered", "Business registered with SSM.", "SSM 注册", "商家已在 SSM 注册。"],
   "Top rated": ["Top rated", "Rated 4.7 or higher by customers.", "好评商家", "顾客评分 4.7 或以上。"],
   "好评商家": ["Top rated", "Rated 4.7 or higher by customers.", "好评商家", "顾客评分 4.7 或以上。"],
+  "好评优先": ["Top rated", "Rated 4.7 or higher by customers.", "好评优先", "顾客评分 4.7 或以上。"],
   "Same-day": ["Same-day", "Can come on the same day.", "当天上门", "可当天上门服务。"],
   "当天上门": ["Same-day", "Can come on the same day.", "当天上门", "可当天上门服务。"],
   "Phone verified": ["Phone verified", "Phone number confirmed by SMS code.", "手机已验证", "手机号已通过短信验证码确认。"],
@@ -152,9 +155,27 @@ function rentalTrust(doc, api, row) {
     + '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#999"><span>' + fmt(Math.round(lo * 0.85 / 50) * 50) + "</span><span>" + fmt(Math.round(hi * 1.15 / 50) * 50) + "</span></div>"
     + '<div style="font-size:12px;color:#555;margin-top:6px">' + (zh ? "附近同类单位常见租金：" : "Typical nearby: ") + fmt(lo) + "–" + fmt(hi).replace("RM ", "RM ") + (zh ? "/月（示例数据）" : "/mo (sample data)") + "</div>";
   const ownerRow = [...doc.querySelectorAll("div")].find((d) => /display:flex/.test(d.getAttribute("style") || "") && [...d.children].some((c) => /^(Owner|业主|Agent|中介)/.test(txt(c)) || /^(Owner|业主)/.test(txt(c.firstElementChild))));
-  const stats = [...doc.querySelectorAll("div")].find((d) => [...d.children].some((c) => /^(Rooms|房间|卧室)$/.test(txt(c.lastElementChild))));
+  // Round 70b: the studio listing shows Type / Sq ft / Near / Distance instead of Rooms.
+  const stats = [...doc.querySelectorAll("div")].find((d) => [...d.children].some((c) => /^(Rooms|房间|卧室|Type|类型)$/.test(txt(c.lastElementChild))));
   const host = stats ? stats.parentElement : null;
   if (host) host.after(card);
+  // Round 70b: on the phone website layout the stats strip is hidden, and whatever follows it gets hidden too,
+  // so on that layout put the card just before the owner / "The room" block, which is shown there.
+  const hostHidden = () => host && (getComputedStyle(host).display === "none" || host.getClientRects().length === 0);
+  const placeCard = () => {
+    if (!hostHidden()) return;
+    if (card.previousElementSibling !== host && card.getClientRects().length > 0) return;
+    const anchor = [...doc.querySelectorAll("div")].find((d) => d.children.length === 0 && /^(The room|The apartment|The suite|房间信息|公寓信息|套房信息|单位信息|房屋信息|房源信息|Description|详情描述|描述)$/.test(txt(d)) && visible(d));
+    const block = anchor ? (anchor.closest(".card") || anchor.parentElement) : null;
+    if (block && block !== doc.body && !block.contains(card)) {
+      block.before(card);
+      card.style.display = "";
+      card.style.margin = "8px 0";
+    }
+  };
+  placeCard();
+  setTimeout(placeCard, 0);
+  setTimeout(placeCard, 400);
   const who = [...doc.querySelectorAll("div")].find((d) => d.children.length === 0 && /^(Owner|业主)\s*·/.test(txt(d)));
   if (who) {
     const sub = who.nextElementSibling;
