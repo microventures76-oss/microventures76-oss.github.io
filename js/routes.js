@@ -42,7 +42,7 @@ export const ROUTES = {
   mine: { app: mini("mine"), mobile: mini("mine"), desktop: mini("mine") },
 };
 
-const APP_HOME_SLUGS = new Set(["jobs", "rent", "property", "cars", "secondhand"]);
+const APP_HOME_SLUGS = new Set(["jobs", "rent", "property", "cars", "secondhand", "second-hand", "part-time", "兼职"]);
 
 export function routeFromPath(path) {
   const p = path.replace(/\/+$/, "") || "/";
@@ -85,13 +85,21 @@ export function routeFromPath(path) {
 
 export function screenFor(route, variant, lang, path) {
   const specRoute = ROUTES[route] || ROUTES.home;
+  const slug = route === "category" ? decodeURIComponent((path.split("/")[2] || "services")).toLowerCase() : "";
   if (route === "category" && variant === "app") {
-    const slug = decodeURIComponent((path.split("/")[2] || "services")).toLowerCase();
-    if (APP_HOME_SLUGS.has(slug)) {
-      return { ...app("home")(lang), route, filter: slug };
-    }
+    if (APP_HOME_SLUGS.has(slug)) return { ...app("home")(lang), route, filter: slug };
     return { ...app("category")(lang), route, filter: slug };
   }
   const pick = variant === "desktop" ? specRoute.desktop || specRoute.app : variant === "mobile" ? specRoute.mobile || specRoute.app : specRoute.app || specRoute.mobile || specRoute.desktop;
-  return { ...pick(lang), route };
+  return { ...pick(lang), route, filter: slug };
+}
+
+export function preloadUrls(lang, variant) {
+  const paths = ["/", "/search", "/category/services", "/category/jobs", "/l/coolserve", "/post", "/post/draft", "/post/form", "/messages", "/login", "/business", "/business/dashboard", "/help", "/mini", "/mini/coolserve", "/mini/book"];
+  const urls = new Set();
+  for (const path of paths) {
+    const spec = screenFor(routeFromPath(path), variant, lang, path);
+    if (spec.url) urls.add(spec.url);
+  }
+  return [...urls];
 }

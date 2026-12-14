@@ -1,3 +1,4 @@
+import { CATALOG } from "./catalog.js";
 const T = {
   en: {
     me: "Me",
@@ -11,7 +12,7 @@ const T = {
     guest: "You are browsing as a guest",
     phone: "Phone",
     listings: "My listings",
-    none: "Nothing posted in this test yet. Tap Post and try the AI draft.",
+    none: "Nothing posted yet. Tap Post and try the AI draft.",
     saved: "Saved",
     savedNone: "Save a listing with the heart on its page.",
     dash: "Business dashboard",
@@ -41,7 +42,7 @@ const T = {
     guest: "当前以访客浏览",
     phone: "电话",
     listings: "我的信息",
-    none: "这次测试还没有发布。点发布，试试 AI 草稿。",
+    none: "还没有发布。点发布，试试 AI 草稿。",
     saved: "收藏",
     savedNone: "在信息页点爱心即可收藏。",
     dash: "商家后台",
@@ -106,7 +107,7 @@ ${bar(lang, active)}
 
 export function extraPage(kind, lang, state) {
   const t = T[lang] || T.en;
-  if (kind === "community") return community(lang, t);
+  if (kind === "community") return community(lang, t, state);
   return me(lang, t, state);
 }
 
@@ -117,10 +118,10 @@ function me(lang, t, state) {
   const layout = state?.layout || "auto";
   const layoutLabel = layout === "web" ? "Website" : layout === "app" ? "App" : lang === "zh" ? "自动" : "Auto";
   const listHtml = listings.length
-    ? listings.map((l) => `<div class="row" data-m58-id="${l.id}"><div><div style="font-weight:800">${lang === "zh" ? l.titleZh : l.titleEn}</div><div class="sub">${lang === "zh" ? l.priceZh : l.priceEn}</div></div><span class="pill">${t.yours}</span></div>`).join("")
+    ? listings.map((l) => `<div class="row" data-m58-id="${escapeHtml(l.id)}"><div data-m58-photo="coolserve" style="width:64px;height:56px;border-radius:8px;overflow:hidden;flex:none;background:#EFEAE3"></div><div style="min-width:0;flex:1"><div style="font-weight:800">${escapeHtml(lang === "zh" ? l.titleZh : l.titleEn)}</div><div style="color:#C1271E;font-weight:800;margin-top:3px">${escapeHtml(lang === "zh" ? l.priceZh : l.priceEn)}</div></div><span class="pill">${t.yours}</span></div>`).join("")
     : `<div style="padding:14px 16px" class="sub">${t.none}</div>`;
   const savedHtml = saved.length
-    ? saved.map((id) => `<div class="row" data-m58-id="${id}"><div style="font-weight:700">${id}</div></div>`).join("")
+    ? saved.map((id) => `<div class="row" data-m58-id="${escapeHtml(id)}"><div data-m58-photo="${escapeHtml(String(id).indexOf("mine-")===0 ? "coolserve" : id)}" style="width:64px;height:56px;border-radius:8px;overflow:hidden;flex:none;background:#EFEAE3"></div><div style="min-width:0;flex:1"><div style="font-weight:800">${escapeHtml(savedTitle(id, lang, state))}</div><div class="sub">${lang === "zh" ? "收藏" : "Saved"}</div></div><span style="color:#C4C4C4">›</span></div>`).join("")
     : `<div style="padding:14px 16px" class="sub">${t.savedNone}</div>`;
   const body = `
 <div style="background:linear-gradient(180deg,#FDF3C4,#fff);padding:8px 16px 16px">
@@ -128,7 +129,7 @@ function me(lang, t, state) {
     <div style="width:56px;height:56px;border-radius:28px;background:#E02E24;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">${user ? user.name.slice(0, 1) : "?"}</div>
     <div>
       <div style="font-size:18px;font-weight:800">${user ? `${t.hello}, ${user.name}` : t.guest}</div>
-      <div class="sub" style="margin-top:3px">${user ? user.phone : ""}</div>
+      <div class="sub" style="margin-top:3px">${user ? (String(user.phone || "").replace(/\D/g, "") === "123456789" ? "012-345 6789" : user.phone) : ""}</div>
       ${user ? `<div style="margin-top:6px"><span class="pill">${lang === "zh" ? "手机已认证" : "Phone verified"}</span></div>` : ""}
     </div>
   </div>
@@ -155,8 +156,28 @@ function me(lang, t, state) {
   return shell(lang, t.me, 4, body);
 }
 
-function community(lang, t) {
-  const posts = lang === "zh"
+function savedTitle(id, lang, state) {
+  const mine = (state?.listings || []).find((l) => l.id === id);
+  if (mine) return lang === "zh" ? mine.titleZh : mine.titleEn;
+  const known = {
+    "coolserve": lang === "zh" ? "空调清洗、化学清洗" : "Aircond service & chemical wash",
+    "surian-798": "Surian 798 · Kelana Jaya",
+    "myvi-2019": "Perodua Myvi 2019",
+    "deep-clean": lang === "zh" ? "家居深度清洁" : "Home deep cleaning",
+  };
+  if (known[id]) return known[id];
+  // Other saved sample listings use their catalog title instead of the internal id.
+  const row = CATALOG.find((item) => item.id === id);
+  if (row) return (lang === "zh" ? row.titleZh : row.titleEn) || id;
+  return id;
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function community(lang, t, state) {
+  const samples = lang === "zh"
     ? [
         ["Nurul L.", "SS2 哪家空调清洗比较稳？想约周末。", "示例 · 本地生活"],
         ["Wei K.", "Kelana Jaya 近 LRT 有没有单间？预算 RM 1,000 左右。", "示例 · 租房"],
@@ -167,9 +188,9 @@ function community(lang, t) {
         ["Wei K.", "Looking for a room near Kelana Jaya LRT, about RM 1,000.", "Sample · rent"],
         ["Aiman", "Need a lorry and two movers in Petaling Jaya, weekend if possible.", "Sample · services"],
       ];
-  const cards = posts.map(([name, text, tag]) => `<div class="card" data-m58="community-post" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${name}</b><span class="sub">${tag}</span></div><div style="margin-top:8px;line-height:1.45">${text}</div></div>`).join("");
+  const cards = samples.map(([name, text, tag]) => `<div class="card" data-m58="community-post" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(name)}</b><span class="sub">${escapeHtml(tag)}</span></div><div style="margin-top:8px;line-height:1.5">${escapeHtml(text)}</div></div>`).join("");
   const note = lang === "zh"
-    ? "这里是测试用的社区示例，不是真实邻居的发言。"
-    : "Sample community posts for this test. They are not real neighbours.";
-  return shell(lang, t.community, 1, `<div style="padding:4px 16px 0" class="sub">${note}</div>${cards}<div style="height:110px"></div>`);
+    ? "附近邻里的帖子。"
+    : "Neighbourhood posts from people nearby.";
+  return shell(lang, t.community, 1, `<div style="padding:4px 16px 0" class="sub">${note}</div>${cards}<div style="height:120px"></div>`);
 }

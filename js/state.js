@@ -17,7 +17,9 @@ function blank() {
     boosts: [],
     bookings: [],
     saved: [],
+    feedTab: "recommended",
     messages: [],
+    communityPosts: [],
     photo: null,
   };
 }

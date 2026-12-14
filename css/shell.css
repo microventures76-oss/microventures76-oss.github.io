@@ -2,8 +2,9 @@
 html, body { height: 100%; margin: 0; background: #ececee; }
 body { font-family: "Noto Sans", "Noto Sans CJK SC", sans-serif; color: #111; }
 #stage { height: 100%; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
-#scaler { overflow: hidden; flex: none; }
-#screen { border: 0; background: #fff; display: block; }
+#scaler { overflow: hidden; flex: none; position: relative; background: #fff; }
+#scaler iframe { border: 0; background: #fff; display: block; position: absolute; top: 0; left: 0; }
+#screen-back { visibility: hidden; pointer-events: none; }
 #toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
   max-width: min(420px, calc(100% - 24px));
@@ -26,7 +27,8 @@ body { font-family: "Noto Sans", "Noto Sans CJK SC", sans-serif; color: #111; }
 }
 #sheet h2 { margin: 0; font-size: 18px; }
 #sheet p { margin: 8px 0 0; color: #444; font-size: 14.5px; line-height: 1.5; }
-#sheet .row { display: flex; gap: 8px; margin-top: 16px; }
+#sheet .row { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+#sheet button { width: 100%; white-space: nowrap; overflow: visible; padding: 0 12px; }
 #sheet button, #sheet input {
   font: inherit;
 }
