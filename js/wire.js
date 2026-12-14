@@ -3,6 +3,7 @@ import { draftFrom, DEFAULT_WORDS, parseEdit, tweakTitle } from "./ai.js";
 import { listingById, shapeDetail } from "./catalog.js";
 import { applyHero, loadPhotos, mountSvg, photoSvg } from "./photos.js";
 import { isSearchControl, mountResults, applyPriceRange } from "./results.js";
+import { applyUpgrades, upgradeChat } from "./upgrades.js";
 
 const ANCHOR = {
   catEn: "Local Services › Aircond service",
@@ -1067,6 +1068,7 @@ function openThread(api, doc, id, scroll) {
     log.innerHTML = '<div style="text-align:center;font-size:11.5px;color:#8A8A8A;margin:4px 0 12px">' + (zh ? "今天" : "Today") + "</div>" +
       seed.map(bubbleHtml).join("") + extras.map(bubbleHtml).join("");
   }
+  try { upgradeChat(doc, api); } catch (e) { /* Round 70 */ }
   if (scroll) {
     var head = Array.prototype.slice.call(doc.querySelectorAll("span,div")).find(function (n) {
       var tx = (n.textContent || "").trim();
@@ -5375,6 +5377,7 @@ export function wire(doc, api) {
     if (found) api.go("/l/" + found);
   });
 
+  applyUpgrades(doc, api);
 }
 
 function threadView(api, el) {

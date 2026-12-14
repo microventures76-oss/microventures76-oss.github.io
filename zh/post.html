@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>本地圈 Localoop · 身边的本地服务、工作、租房</title>
+<meta name="description" content="Localoop: local services, jobs, rentals, property and second-hand near you in Malaysia. Chat and book in English or 中文.">
+<meta name="theme-color" content="#E02E24">
+<meta name="application-name" content="本地圈">
+<meta name="apple-mobile-web-app-title" content="本地圈">
+<meta property="og:site_name" content="本地圈 Localoop">
+<meta property="og:title" content="Localoop · Everything local, in one loop.">
+<meta property="og:description" content="Local services, jobs, rentals, property and second-hand near you. English and 中文.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og-image-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og-image-1200x630.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/noto-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/noto-sc-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/shell.css">
+<style>
+#m58-splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#EA3A2F,#E02E24);display:flex;align-items:center;justify-content:center;transition:opacity .25s}
+#m58-splash img{width:min(46vw,220px);height:auto}
+#m58-splash img.wide{width:min(70vw,320px)}
+#m58-splash.done{opacity:0;pointer-events:none}
+</style>
+<!-- Round 70 deep-link copy of /zh/post from zh/index.html -->
+</head>
+<body>
+<div id="m58-splash" aria-hidden="true"><img class="wide" src="/brand/localoop-bilingual-white.svg" alt="本地圈 Localoop"></div>
+<div id="stage"><div id="scaler"><iframe id="screen" title="本地圈"></iframe><iframe id="screen-back" title="" aria-hidden="true"></iframe></div></div>
+<div id="toast" hidden></div>
+<div id="sheet" hidden></div>
+<script>
+(function(){
+  var s=document.getElementById("m58-splash");
+  function hide(){ if(!s) return; s.classList.add("done"); setTimeout(function(){ if(s&&s.parentNode) s.parentNode.removeChild(s); },300); s=null; }
+  var f=document.getElementById("screen");
+  function shown(){ try { var d=document.getElementById("screen").contentDocument; return d && d.body && d.body.children.length > 0; } catch(e){ return false; } }
+  var n=0, iv=setInterval(function(){ n++; if (shown() || n>40) { clearInterval(iv); setTimeout(hide, 150); } }, 50);
+  setTimeout(hide, 3000);
+})();
+</script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
