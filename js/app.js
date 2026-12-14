@@ -242,7 +242,7 @@ async function render(opts = {}) {
   }
   if (my !== token) return;
   fit(spec.width || 390);
-  document.title = "Malaysia 58 · " + route;
+  document.title = (location.pathname.startsWith("/zh") ? "本地圈" : "Localoop") + " · " + route;
   const useBack = document.body.dataset.ready && document.getElementById("screen-back");
   const target = useBack ? document.getElementById("screen-back") : frontFrame();
   target.onload = () => {

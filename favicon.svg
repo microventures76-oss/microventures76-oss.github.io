@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="11" fill="#E02E24"/>
-  <path d="M9 28V13.5l6 7.5 5-7.5 5 7.5 6-7.5V28" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="31.5" cy="28" r="2.4" fill="#FFD84D"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EA3A2F"/><stop offset="1" stop-color="#E02E24"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#g)"/><g transform="translate(10.63,12.46) scale(0.7865)"><path d="M77.64 36.53 C78.28 40.46 78.07 44.48 77.02 48.33 C75.98 52.17 74.13 55.75 71.60 58.82 L50 85 L28.40 58.82 C24.78 54.43 22.58 49.04 22.10 43.36 C21.62 37.69 22.88 32.01 25.71 27.07 C28.54 22.13 32.81 18.17 37.95 15.73 C43.09 13.28 48.85 12.45 54.47 13.36" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="butt" stroke-linejoin="round"/><circle cx="69.80" cy="21.20" r="11" fill="#FFFFFF"/></g></svg>

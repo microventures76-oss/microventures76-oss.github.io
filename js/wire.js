@@ -1114,7 +1114,7 @@ function listingShareData(doc, api) {
     // App layout listing: the title is a plain div under the price.
     h1 = [...doc.querySelectorAll("h1,div")].find((h) => h.children.length === 0 && /font-weight:[78]00/.test((h.getAttribute("style") || "").replace(/\s+/g, "")) && h.getBoundingClientRect().height > 0 && (h.textContent || "").trim().length > 8 && h.getBoundingClientRect().top < 700);
   }
-  const title = ((h1 && h1.textContent) || "Malaysia 58").replace(/\s+/g, " ").trim();
+  const title = ((h1 && h1.textContent) || "Localoop").replace(/\s+/g, " ").trim();
   let url = location.href;
   try { url = new URL(api.path + (api.lang === "zh" ? "" : ""), location.origin).href; } catch (e) { /* keep */ }
   if (api.lang === "zh" && !/\/zh\//.test(url)) url = url.replace(location.origin + "/", location.origin + "/zh/");
@@ -2346,10 +2346,10 @@ function rewriteAppWebsiteCopy(doc, api) {
   const map = {
     "Chats and booking requests. Same account as the app, so messages sync.": "Chats and booking requests.",
     "聊天和预约请求，与 App 同一账户，消息同步。": "聊天和预约请求。",
-    "Chat and booking requests work on the website. No app needed. Never pay a deposit before the service.": "Chat and booking requests stay in Malaysia 58. Never pay a deposit before the service.",
-    "在网站上即可聊天和发送预约请求，无需安装 App。服务完成前请勿支付订金。": "聊天和预约请求都在 Malaysia 58 内进行。服务完成前请勿支付订金。",
-    "Use your phone number. It is the same account as the Malaysia 58 app.": "Use your phone number to log in or sign up.",
-    "使用手机号登录，与 Malaysia 58 App 为同一账户。": "使用手机号登录或注册。",
+    "Chat and booking requests work on the website. No app needed. Never pay a deposit before the service.": "Chat and booking requests stay in Localoop. Never pay a deposit before the service.",
+    "在网站上即可聊天和发送预约请求，无需安装 App。服务完成前请勿支付订金。": "聊天和预约请求都在本地圈内进行。服务完成前请勿支付订金。",
+    "Use your phone number. It is the same account as the Localoop app.": "Use your phone number to log in or sign up.",
+    "使用手机号登录，与本地圈 App 为同一账户。": "使用手机号登录或注册。",
     "Your saved listings, chats and bookings sync with the app.": "Your saved listings, chats and bookings stay with your account.",
     "收藏、聊天和预约与 App 同步。": "收藏、聊天和预约都保存在你的账户里。",
     "Pay on the website": "Payment methods",
@@ -2360,13 +2360,13 @@ function rewriteAppWebsiteCopy(doc, api) {
     "无需安装 App，也能联系卖家并发送预约请求。": "可以在这里联系卖家并发送预约请求。",
     "How do I log in on the website?": "How do I log in?",
     "如何在网站上登录？": "如何登录？",
-    "Enter your phone number and the 6-digit code we send by SMS. It is the same account as the Malaysia 58 app, so your listings, chats and bookings are there too.": "Enter your phone number and the 6-digit code we send by SMS. Your listings, chats and bookings stay with that account.",
-    "输入手机号和我们通过短信发送的 6 位验证码。与 Malaysia 58 App 为同一账户，您的信息、聊天和预约都会同步。": "输入手机号和我们通过短信发送的 6 位验证码。您的信息、聊天和预约都会保存在这个账户里。",
+    "Enter your phone number and the 6-digit code we send by SMS. It is the same account as the Localoop app, so your listings, chats and bookings are there too.": "Enter your phone number and the 6-digit code we send by SMS. Your listings, chats and bookings stay with that account.",
+    "输入手机号和我们通过短信发送的 6 位验证码。与本地圈 App 为同一账户，您的信息、聊天和预约都会同步。": "输入手机号和我们通过短信发送的 6 位验证码。您的信息、聊天和预约都会保存在这个账户里。",
     "Can I chat or book on the website without the app?": "Can I chat or book here?",
     "不装 App 能在网站上聊天或预约吗？": "可以在这里聊天或预约吗？",
     "+60 12-345 6789 · same account as the app": "+60 12-345 6789 · phone verified",
     "+60 12-345 6789 · 与 App 同一账户": "+60 12-345 6789 · 手机已验证",
-    "malaysia58.example/m/coolserve": api.lang === "zh" ? "示例小程序链接" : "Sample mini app link"
+    "localoop.example/m/coolserve": api.lang === "zh" ? "示例小程序链接" : "Sample mini app link"
   };
   const walk = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   let node;
@@ -2535,7 +2535,7 @@ function hideAppBrowserChrome(doc, api) {
   [...doc.querySelectorAll("div")].forEach((n) => {
     const st = (n.getAttribute("style") || "").replace(/\s+/g, "");
     const text = (n.textContent || "").trim();
-    if (st.indexOf("height:40px") >= 0 && st.indexOf("background:#EFEFF1") >= 0 && text.indexOf("malaysia58.example") >= 0) {
+    if (st.indexOf("height:40px") >= 0 && st.indexOf("background:#EFEFF1") >= 0 && text.indexOf("localoop.example") >= 0) {
       n.style.setProperty("display", "none", "important");
     }
   });
@@ -3833,6 +3833,8 @@ export function wire(doc, api) {
     // On /zh/post/tweak the Chinese page text is short enough for listingFrom to read the body as CoolServe, so the tile left the tweak page.
     // A file input click is not a page control.
     if (e.target && e.target.tagName === "INPUT" && e.target.type === "file") return;
+    // Round 70a: the Localoop logo image replaces the old "Malaysia 58" text logo. Clicking it goes home, as the old logo did.
+    if (e.target && e.target.closest && e.target.closest("img[src*='localoop-logo']")) { api.go("/"); return; }
     // Round 14: location controls have no picker. The English search-bar location searched "Petaling JayaSearch".
     // Stop that search. Silent location controls show the existing View (test) sheet. No picker is added.
     {

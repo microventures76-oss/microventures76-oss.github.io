@@ -136,12 +136,12 @@ function paintTrail(doc, { q, rows, lang, designQuery, area }) {
   const leaf = q || "Petaling Jaya";
   const slug = one ? one.path : "search";
   const path = q
-    ? `malaysia58.example/${slug}/${encodeURIComponent(q).replace(/%20/g, "+")}`
-    : `malaysia58.example/${slug}/petaling-jaya`;
+    ? `localoop.example/${slug}/${encodeURIComponent(q).replace(/%20/g, "+")}`
+    : `localoop.example/${slug}/petaling-jaya`;
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
-    if ((walker.currentNode.nodeValue || "").includes("malaysia58.example/")) {
-      walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace(/malaysia58\.example\/\S+/, path);
+    if ((walker.currentNode.nodeValue || "").includes("localoop.example/")) {
+      walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace(/localoop\.example\/\S+/, path);
       break;
     }
   }
